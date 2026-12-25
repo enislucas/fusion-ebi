@@ -1101,7 +1101,7 @@ function tips(it) {
   try { // 2. going on correctly
     S.forEach((s, j) => { if (!bad[j] || !s.from || !KIND(s) || !KIND(s).fits || !bad.slice(0, j).some(Boolean)) return; const used = new Set(), v = S.slice(0, j).map((_, i) => told(i));
       let e; try { e = s.from(new Proxy(v, { get: (a, k) => { if (/^\d+$/.test(String(k))) used.add(+k); return a[k]; } })); } catch (x) { return; } const w = [...used].filter(i => bad[i]).sort(); if (!w.length || e == null) return; if (!Array.isArray(e) || s.type === 'cells' && !Array.isArray(e[0])) e = [e]; // one value, or a list of ways
-      if (e.some(x => x != null && KIND(s).fits(s, it.raws[j], x))) out[j] = `This fits your own answer to ${w.map(L).join(' and ')}: from there you went on correctly. It is one mistake, not two.`; });
+      if (e.some(x => x != null && KIND(s).fits(s, it.raws[j], x))) out[j] = `This fits your own answer to ${w.map(L).join(' and ')}: from there you went on correctly. This is not a new mistake.`; });
   } catch (e) {}
   try { // 1. one other number
     const can = S.map((s, i) => bad[i] && s.type !== 'choice' && s.type !== 'fx' && s.type !== 'con' && !(KIND(s) && KIND(s).input === 'code')); if (!can.some(Boolean)) return out;
@@ -1110,7 +1110,6 @@ function tips(it) {
     const had = v => it.prev && (' ' + String(it.prev).replace(/<[^>]+>/g, '')).match(new RegExp('[^\\d.,]' + v.to.replace(/[.%]/g, '\\$&') + '(?![\\d]|[.,]\\d)')), known = best.filter(had); if (known.length === 1) best = known; if (best.length > 2) return out;
     const h = best[0].hit.map((x, i) => (x ? i : -1)).filter(i => i >= 0), W = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
     h.forEach((i, k) => { out[i] = k ? `This comes from the same number. It is one mistake, not ${W[h.length]}.` : `Your method is good, one number is not: this is exactly the answer with ${best.map(v => `${v.to} instead of ${v.from}`).join(', or with ')}.${known.length === 1 ? ` The ${best[0].to} was in the question before.` : ''}`; });
-    if (one.length === 1 && top >= 4) { const v = one[0], h = v.hit.map((x, i) => (x ? i : -1)).filter(i => i >= 0); h.forEach((i, k) => { out[i] = k ? `This fits ${v.to} too. It is one mistake, not ${h.length}.` : `The method is good, one number is not: this is exactly the answer with ${v.to} instead of ${v.from}.`; }); }
   } catch (e) {}
   return out;
 }
